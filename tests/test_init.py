@@ -162,6 +162,7 @@ async def test_blocking_and_groups(
     me = next(u for u in data["users"] if u["id"] == uid)
     assert me["overrides"] == {"kids": False}
     assert me["inherited"]["kids"] is True
+    assert "inherited" not in next(u for u in data["users"] if u["is_admin"])
     assert "kids" not in await _panels(user)
 
     # Back to the group setting.

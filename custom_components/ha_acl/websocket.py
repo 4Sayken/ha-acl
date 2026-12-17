@@ -42,18 +42,18 @@ async def _snapshot(hass: HomeAssistant, manager: AclManager) -> dict[str, Any]:
     keys = [i["key"] for i in items]
     users = []
     for user in await _users(hass):
-        overrides = acl.users.get(user.id, {})
-        users.append(
-            {
-                "id": user.id,
-                "name": user.name or "(no name)",
-                "is_admin": user.is_admin,
-                "groups": acl.groups_of(user.id),
-                "effective": {k: acl.is_allowed(user.id, user.is_admin, k) for k in keys},
-                "inherited": {k: acl.inherited_value(user.id, k) for k in keys},
-                "overrides": {k: v for k, v in overrides.items() if k in keys},
-            }
-        )
+        entry: dict[str, Any] = {
+            "id": user.id,
+            "name": user.name or "(no name)",
+            "is_admin": user.is_admin,
+            "groups": acl.groups_of(user.id),
+        }
+        if not user.is_admin:
+            # What their groups (or the Default) give, and their own exceptions.
+            overrides = acl.users.get(user.id, {})
+            entry["inherited"] = {k: acl.inherited_value(user.id, k) for k in keys}
+            entry["overrides"] = {k: v for k, v in overrides.items() if k in keys}
+        users.append(entry)
     groups = [
         {
             "id": gid,

@@ -228,7 +228,8 @@ class HaAclPanel extends HTMLElement {
       <p class="explain">${explain}</p>
       ${this._items((item) => {
         const override = Object.prototype.hasOwnProperty.call(user.overrides, item.key);
-        return this._itemRow(item, user.effective[item.key], {
+        const on = override ? user.overrides[item.key] : user.inherited[item.key];
+        return this._itemRow(item, on, {
           tag: override ? "override" : "",
           reset: override,
         });

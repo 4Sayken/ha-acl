@@ -100,7 +100,8 @@ folder, restart Home Assistant, then add the integration as above.
    one person an exception.
 
 Changes apply straight away: open browsers and the companion app update their sidebar
-within a moment (a page that's already open stays open until they move away from it).
+within a moment, and anyone looking at a page you've just blocked is moved to their
+default page.
 
 ## ❌ Removing it
 

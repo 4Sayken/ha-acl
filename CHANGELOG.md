@@ -18,4 +18,5 @@ All notable changes to HA-ACL are listed here.
   the user's default page instead, and a blocked dashboard's cards won't load.
 - Everything in the sidebar when HA-ACL is installed starts allowed. Dashboards and
   pages added later start blocked until you switch them on.
+- Changes apply straight away, including to browsers that are already open.
 - Administrators always see everything.
