@@ -1,0 +1,15 @@
+{
+  "domain": "ha_acl",
+  "name": "HA-ACL",
+  "after_dependencies": ["frontend", "lovelace", "panel_custom"],
+  "codeowners": ["@4Sayken"],
+  "config_flow": true,
+  "dependencies": ["http", "websocket_api"],
+  "documentation": "https://github.com/4Sayken/ha-acl",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/4Sayken/ha-acl/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

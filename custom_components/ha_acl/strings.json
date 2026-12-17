@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add HA-ACL",
+        "description": "HA-ACL adds an admin-only **HA-ACL** page to the sidebar, where you choose which dashboards and sidebar pages each user (or group of users) can open. Everything already in the sidebar stays allowed until you switch it off. Administrators always see everything."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "HA-ACL is already set up."
+    }
+  }
+}
