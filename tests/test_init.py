@@ -27,7 +27,13 @@ def _fake_lovelace_config(hass: HomeAssistant, connection: Any, msg: dict[str, A
 
 def _add_panel(hass: HomeAssistant, url_path: str, **kwargs: Any) -> None:
     frontend.async_register_built_in_panel(
-        hass, "lovelace", url_path.title(), "mdi:view-dashboard", url_path, **kwargs
+        hass,
+        "lovelace",
+        url_path.title(),
+        "mdi:view-dashboard",
+        frontend_url_path=url_path,
+        update=True,
+        **kwargs,
     )
 
 
@@ -41,11 +47,11 @@ async def setup(hass: HomeAssistant) -> MockConfigEntry:
     websocket_api.async_register_command(hass, _fake_lovelace_config)
     _add_panel(hass, "kids")
     _add_panel(hass, "lovelace")
-    frontend.async_register_built_in_panel(hass, "map", "Map", "mdi:map")
+    frontend.async_register_built_in_panel(hass, "map", "Map", "mdi:map", update=True)
     frontend.async_register_built_in_panel(
         hass, "config", "Settings", "mdi:cog", require_admin=True
     )
-    frontend.async_register_built_in_panel(hass, "profile")
+    frontend.async_register_built_in_panel(hass, "profile", update=True)
 
     entry = MockConfigEntry(domain=DOMAIN, data={})
     entry.add_to_hass(hass)
