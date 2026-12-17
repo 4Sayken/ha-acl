@@ -184,21 +184,29 @@ class HaAclPanel extends HTMLElement {
     return `<div class="item">
       <ha-icon icon="${esc(item.icon || "mdi:view-dashboard")}"></ha-icon>
       <div class="item-text">
-        <div class="name">${esc(item.title)}</div>
+        <div class="name">${esc(this._title(item))}</div>
         <div class="sub">/${esc(item.key)} ${hidden}</div>
       </div>
       ${tag ? `<span class="tag">${esc(tag)}</span>` : ""}
       ${reset ? `<button class="link" data-reset="${esc(item.key)}" title="Go back to what the user's groups give">Use group setting</button>` : ""}
       <label class="switch ${disabled ? "disabled" : ""}">
         <input type="checkbox" data-item="${esc(item.key)}" ${on ? "checked" : ""} ${disabled ? "disabled" : ""}
-          aria-label="${esc(item.title)}" />
+          aria-label="${esc(this._title(item))}" />
         <span class="slider"></span>
       </label>
     </div>`;
   }
 
+  _title(item) {
+    // Built-in pages (Energy, History...) send a translation key as their title.
+    const translated = this._hass?.localize?.(`panel.${item.title}`);
+    return translated || item.title;
+  }
+
   _items(render) {
-    const items = this._data.items;
+    const items = [...this._data.items].sort((a, b) =>
+      this._title(a).localeCompare(this._title(b), undefined, { sensitivity: "base" })
+    );
     if (!items.length) return `<div class="empty">No dashboards or pages found.</div>`;
     return `<div class="items">${items.map(render).join("")}</div>`;
   }
