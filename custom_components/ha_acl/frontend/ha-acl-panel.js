@@ -186,9 +186,9 @@ class HaAclPanel extends HTMLElement {
       <div class="item-text">
         <div class="name">${esc(this._title(item))}</div>
         <div class="sub">/${esc(item.key)} ${hidden}</div>
+        ${tag ? `<div class="override"><span class="tag">${esc(tag)}</span>
+          ${reset ? `<button class="link" data-reset="${esc(item.key)}" title="Go back to what the user's groups give">Use group setting</button>` : ""}</div>` : ""}
       </div>
-      ${tag ? `<span class="tag">${esc(tag)}</span>` : ""}
-      ${reset ? `<button class="link" data-reset="${esc(item.key)}" title="Go back to what the user's groups give">Use group setting</button>` : ""}
       <label class="switch ${disabled ? "disabled" : ""}">
         <input type="checkbox" data-item="${esc(item.key)}" ${on ? "checked" : ""} ${disabled ? "disabled" : ""}
           aria-label="${esc(this._title(item))}" />
@@ -258,7 +258,7 @@ class HaAclPanel extends HTMLElement {
     return `<div class="group-head">
         <input id="group-name" maxlength="60" value="${esc(group.name)}" aria-label="Group name" />
         <button data-action="rename-group">Rename</button>
-        <button class="danger" data-action="delete-group">Delete group</button>
+        <button class="danger" data-action="delete-group">${this._confirmDelete === group.id ? "Click again to delete" : "Delete group"}</button>
       </div>
       <h3>Members</h3>
       <div class="members">${members}</div>
@@ -279,6 +279,7 @@ class HaAclPanel extends HTMLElement {
     );
     root.querySelectorAll("[data-select]").forEach((el) =>
       el.addEventListener("click", () => {
+        this._confirmDelete = null;
         this._selected[this._tab] = el.dataset.select;
         this._render();
       })
@@ -344,9 +345,13 @@ class HaAclPanel extends HTMLElement {
   _deleteGroup() {
     const group = this._data.groups.find((g) => g.id === this._selected.groups);
     if (!group) return;
-    if (!confirm(`Delete the group "${group.name}"? Its members will follow their other groups, or the Default.`)) {
+    if (this._confirmDelete !== group.id) {
+      // Ask for a second click instead of a pop-up (pop-ups don't work in every app).
+      this._confirmDelete = group.id;
+      this._render();
       return;
     }
+    this._confirmDelete = null;
     this._selected.groups = DEFAULT_ID;
     this._call({ type: "ha_acl/delete_group", group_id: group.id });
   }
@@ -410,6 +415,7 @@ const STYLE = `
   .item ha-icon { color: var(--secondary-text-color); flex: none; }
   .item-text { flex: 1; min-width: 0; }
   .item-text .name, .item-text .sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .override { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
   .tag {
     font-size: 11px; padding: 2px 8px; border-radius: 10px; text-transform: uppercase;
     background: rgba(var(--rgb-primary-color, 3, 169, 244), .15); color: var(--primary-color);
@@ -441,7 +447,7 @@ const STYLE = `
     border: 1px solid var(--divider-color); background: var(--primary-background-color);
     color: var(--primary-text-color);
   }
-  #group-name { flex: 1; font-size: 18px; }
+  #group-name { flex: 1 1 100%; font-size: 18px; }
   .new-group { display: flex; gap: 6px; padding: 8px 6px 4px; border-top: 1px solid var(--divider-color); margin-top: 6px; }
   .new-group input { flex: 1; }
   button:not(.row):not(.tab):not(.link) {
@@ -449,8 +455,8 @@ const STYLE = `
     border: 1px solid var(--divider-color); background: var(--secondary-background-color);
     color: var(--primary-text-color);
   }
-  button.primary { background: var(--primary-color); color: var(--text-primary-color, white); border-color: transparent; }
-  button.danger { color: var(--error-color, #f44336); }
+  button.primary:not(.row):not(.tab):not(.link) { background: var(--primary-color); color: var(--text-primary-color, white); border-color: transparent; }
+  button.danger:not(.row):not(.tab):not(.link) { color: var(--error-color, #f44336); }
   .empty { padding: 16px; color: var(--secondary-text-color); }
 `;
 
